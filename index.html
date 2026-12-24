@@ -11,7 +11,11 @@
     overscroll-behavior: none;
     -webkit-user-select: none;
     user-select: none;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -20,11 +24,18 @@
     color: #e8ecf4;
     font-family: system-ui, sans-serif;
   }
-  h1 { margin: 0 0 8px; font-weight: 600; }
-  #hud { margin-bottom: 12px; font-size: 18px; }
-  canvas { background: #11151e; border: 2px solid #3a4256; border-radius: 6px; }
-  #msg { margin-top: 12px; min-height: 24px; color: #f2b84b; }
-  p.hint { color: #8b94a8; font-size: 14px; }
+  h1 { margin: 0 0 4px; font-weight: 600; font-size: clamp(20px, 5vw, 32px); }
+  #hud { margin-bottom: 8px; font-size: 18px; }
+  canvas {
+    background: #11151e;
+    border: 2px solid #3a4256;
+    border-radius: 6px;
+    display: block;
+    width: min(400px, calc(100vw - 28px), calc(100dvh - 170px));
+    height: min(400px, calc(100vw - 28px), calc(100dvh - 170px));
+  }
+  #msg { margin-top: 8px; min-height: 24px; color: #f2b84b; text-align: center; }
+  p.hint { color: #8b94a8; font-size: 14px; text-align: center; margin: 4px 0 0; }
 </style>
 </head>
 <body>
