@@ -7,6 +7,10 @@
 <style>
   body {
     margin: 0;
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -28,7 +32,7 @@
   <div id="hud">Score: <span id="score">0</span> &nbsp;|&nbsp; Best: <span id="best">0</span></div>
   <canvas id="board" width="400" height="400"></canvas>
   <div id="msg"></div>
-  <p class="hint">Use the arrow keys or WASD to move. Press any arrow key to restart after game over.</p>
+  <p class="hint">Use the arrow keys or WASD to move, or swipe on a phone. Press any arrow key or tap to restart after game over.</p>
 
 <script>
 const canvas = document.getElementById('board');
@@ -94,7 +98,7 @@ function step() {
 function gameOver() {
   running = false;
   clearInterval(timer);
-  msgEl.textContent = 'Game over! Score: ' + score + '. Press an arrow key to play again.';
+  msgEl.textContent = 'Game over! Score: ' + score + '. Press an arrow key or tap to play again.';
   draw();
 }
 
@@ -128,6 +132,35 @@ document.addEventListener('keydown', e => {
   if (d.x === -dir.x && d.y === -dir.y) return;
   nextDir = d;
 });
+
+let touchStart = null;
+document.addEventListener('touchstart', e => {
+  const t = e.changedTouches[0];
+  touchStart = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+
+document.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
+
+document.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x;
+  const dy = t.clientY - touchStart.y;
+  touchStart = null;
+  const MIN_SWIPE = 24;
+  if (Math.abs(dx) < MIN_SWIPE && Math.abs(dy) < MIN_SWIPE) {
+    // A tap restarts after game over.
+    if (!running) reset();
+    return;
+  }
+  if (!running) { reset(); return; }
+  const d = Math.abs(dx) > Math.abs(dy)
+    ? { x: dx > 0 ? 1 : -1, y: 0 }
+    : { x: 0, y: dy > 0 ? 1 : -1 };
+  // Ignore reversals into the snake's own body.
+  if (d.x === -dir.x && d.y === -dir.y) return;
+  nextDir = d;
+}, { passive: true });
 
 reset();
 </script>
